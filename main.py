@@ -28,15 +28,22 @@ def validate(text):
                          % (len(text), MAX_CHARS))
     if "\n" in text:
         raise ValueError("confession must be one line")
-    # Exactly one sentence: a single terminal full stop, at the end.
-    # (The .xlsx extension carries its own dot, so count ". " endings
-    # and require the final character to be the sentence stop.)
+    check_one_sentence(text)
+    text.encode("utf-8")  # raises if not encodable
+    return text
+
+
+def check_one_sentence(text):
+    """Exactly one sentence: one terminal full stop, at the very end.
+
+    The .xlsx extension carries its own dot, so a naive dot count
+    would misread the confession as two sentences; what marks a
+    sentence boundary here is a full stop followed by a space.
+    """
     if not text.endswith("."):
         raise ValueError("confession must end with a full stop")
     if ". " in text:
         raise ValueError("confession must be exactly one sentence")
-    text.encode("utf-8")  # raises if not encodable
-    return text
 
 
 def output_path():
